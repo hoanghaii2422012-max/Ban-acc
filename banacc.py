@@ -115,8 +115,8 @@ async def dep_gen(m: types.Message, state: FSMContext):
     amt, _ = int(m.text), await state.clear()
     content = f"TRANO99 {m.from_user.id}"
 qr = f"https://qr.sepay.vn/img?acc={BANK_ACC}&bank={BANK_ID}&amount={amt}&des={urllib.parse.quote(content)}"
-await q("INSERT INTO dep (uid, amt, content) VALUES (?,?,?)", (m.from_user.id, amt, content))
-dep_id = (await one("SELECT last_insert_rowid()"))[0]
+    await q("INSERT INTO dep (uid, amt, content) VALUES (?,?,?)", (m.from_user.id, amt, content))
+    dep_id = (await one("SELECT last_insert_rowid()"))[0]
 cap = (f"🧾 <b>HÓA ĐƠN THANH TOÁN</b> 🧾\n"
        f"━━━━━━━━━━━━━━━━━━\n"
        f"👤 Khách: <b>{m.from_user.full_name}</b>\n"
