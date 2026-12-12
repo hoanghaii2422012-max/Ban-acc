@@ -409,8 +409,8 @@ async def dummy_web_server():
 
 async def main(): 
     await init() 
-    asyncio.create_task(dummy_web_server())
+    asyncio.create_task(dummy_web_server()) 
     print("=== BOT ĐANG CHẠY ===") 
     await dp.start_polling(BOT)
 
-if _name_ == "main": asyncio.run(main())
+if _name_ == "_main_": asyncio.run(main())
