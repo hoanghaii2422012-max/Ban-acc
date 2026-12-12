@@ -162,7 +162,7 @@ async def dep_no(cb: CallbackQuery):
   @dp.callback_query(F.data == "chat_admin")
 async def start_chat_admin(cb: CallbackQuery):
     CHATTING_USERS.add(cb.from_user.id)
-    await cb.message.answer("💬 **ĐÃ KẾT NỐI VỚI ADMIN**\n\nBây giờ bạn hãy nhắn tin trực tiếp ở đây:\n• Số tiền đã chuyển\n• Nội dung chuyển khoản\n\nTin nhắn sẽ được gửi ngay tới Admin.\nGõ /huy để thoát.", parse_mode="Markdown")
+    await cb.message.answer("💬 ĐÃ KẾT NỐI VỚI ADMIN\n\nBây giờ bạn hãy nhắn tin trực tiếp ở đây:\n• Số tiền đã chuyển\n• Nội dung chuyển khoản\n\nTin nhắn sẽ được gửi ngay tới Admin.\nGõ /huy để thoát.", parse_mode="Markdown")
     await cb.answer()
 
 @dp.callback_query(F.data.startswith("reply_"))
