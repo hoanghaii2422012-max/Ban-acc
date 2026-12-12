@@ -158,7 +158,7 @@ async def dep_no(cb: CallbackQuery):
     uid, amt = r; await q("UPDATE dep SET status='FAIL' WHERE id=?", (dep_id,))
     try: await BOT.send_message(uid, f"❌ <b>NẠP TIỀN BỊ TỪ CHỐI</b>\nLH Admin: <b>@{ADMIN_U}</b>", parse_mode="HTML")
     except: pass
-    await cb.message.edit_text(f"❌ Đã từ chối đơn của <code>{uid}</code>.", parse_mode="HTM"
+    await cb.message.edit_text(f"❌ Đã từ chối đơn của <code>{uid}</code>.", parse_mode="HTM")
     @dp.callback_query(F.data == "chat_admin")
 async def start_chat_admin(cb: CallbackQuery):
     CHATTING_USERS.add(cb.from_user.id)
