@@ -159,7 +159,7 @@ async def dep_no(cb: CallbackQuery):
     try: await BOT.send_message(uid, f"❌ <b>NẠP TIỀN BỊ TỪ CHỐI</b>\nLH Admin: <b>@{ADMIN_U}</b>", parse_mode="HTML")
     except: pass
     await cb.message.edit_text(f"❌ Đã từ chối đơn của <code>{uid}</code>.", parse_mode="HTM")
-    @dp.callback_query(F.data == "chat_admin")
+@dp.callback_query(F.data == "chat_admin")
 async def start_chat_admin(cb: CallbackQuery):
     CHATTING_USERS.add(cb.from_user.id)
     await cb.message.answer("💬 ĐÃ KẾT NỐI VỚI ADMIN\n\nBây giờ bạn hãy nhắn tin trực tiếp ở đây:\n• Số tiền đã chuyển\n• Nội dung chuyển khoản\n\nTin nhắn sẽ được gửi ngay tới Admin.\nGõ /huy để thoát.", parse_mode="Markdown")
