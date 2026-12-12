@@ -394,5 +394,23 @@ async def tru(m):
     p = m.text.split()
     if len(p) != 3 or not p[1].isdigit() or not p[2].isdigit(): return await m.answer("Cú pháp: <code>/tru ID Số_Tiền</code>", parse_mode="HTML")
     await q("UPDATE u SET bal=bal-? WHERE id=?", (int(p[2]), int(p[1]))); await m.answer(f"✅ Đã trừ <b>{int(p[2]):,}đ</b> của <code>{p[1]}</code>.", parse_mode="HTML")
-async def main(): await init(); print("=== BOT ĐANG CHẠY ==="); await dp.start_polling(BOT)
-if __name__ == "__main__": asyncio.run(main())
+from aiohttp import web
+
+async def dummy_web_server():
+    async def handle(request):
+        return web.Response(text="Bot is running!")
+    app = web.Application()
+    app.router.add_get('/', handle)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    port = int(os.environ.get("PORT", 8080))
+    site = web.TCPSite(runner, '0.0.0.0', port)
+    await site.start()
+
+async def main(): 
+    await init() 
+    asyncio.create_task(dummy_web_server())
+    print("=== BOT ĐANG CHẠY ===") 
+    await dp.start_polling(BOT)
+
+if name == "main": asyncio.run(main())
