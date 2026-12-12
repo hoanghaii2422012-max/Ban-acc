@@ -13,7 +13,7 @@ BOT = Bot(token=os.getenv("BOT_TOKEN"))
 ADMINS = [int(x.strip()) for x in os.getenv("ADMIN_IDS").split(",") if x.strip()]
 ADMIN_U = os.getenv("ADMIN_USERNAME")
 BANK_ID, BANK_ACC, BANK_OWNER = os.getenv("BANK_ID"), os.getenv("BANK_ACC"), os.getenv("BANK_OWNER")
-REF_BONUS = 2
+REF_BONUS = 1
 DB, dp = "data/shop.db", Dispatcher(storage=MemoryStorage())
 logging.basicConfig(level=logging.INFO)
 def adm(uid): return uid in ADMINS
@@ -113,9 +113,9 @@ async def dep_start(cb: CallbackQuery, state: FSMContext):
 async def dep_gen(m: types.Message, state: FSMContext):
     if not m.text.isdigit() or int(m.text) < 1000: return await m.answer("❌ Vui lòng nhập số tiền hợp lệ (tối thiểu 1,000đ).")
     amt, _ = int(m.text), await state.clear()
-    content = f"TRANO99 {m.from_user.id}"
+content = f"TRANO99 {m.from_user.id}"
 qr = f"https://qr.sepay.vn/img?acc={BANK_ACC}&bank={BANK_ID}&amount={amt}&des={urllib.parse.quote(content)}"
-    await q("INSERT INTO dep (uid, amt, content) VALUES (?,?,?)", (m.from_user.id, amt, content))
+await q("INSERT INTO dep (uid, amt, content) VALUES (?,?,?)", (m.from_user.id, amt, content))
     dep_id = (await one("SELECT last_insert_rowid()"))[0]
 cap = (f"🧾 <b>HÓA ĐƠN THANH TOÁN</b> 🧾\n"
        f"━━━━━━━━━━━━━━━━━━\n"
