@@ -117,7 +117,7 @@ async def dep_gen(m: types.Message, state: FSMContext):
     qr = f"https://qr.sepay.vn/img?acc={BANK_ACC}&bank={BANK_ID}&amount={amt}&des={urllib.parse.quote(content)}"
     await q("INSERT INTO dep (uid, amt, content) VALUES (?,?,?)", (m.from_user.id, amt, content)); dep_id = (await one("SELECT last_insert_rowid()"))[0]
     cap = (f"🧾 <b>HÓA ĐƠN THANH TOÁN</b> 🧾\n━━━━━━━━━━━━━━━━━━\n👤 Khách: <b>{m.from_user.full_name}</b>\n💵 Số tiền: <b>{amt:,}đ</b>\n🏦 Bank: <b>{BANK_ID}</b>\n💳 STK: <code>{BANK_ACC}</code>\n👤 Chủ TK: <b>{BANK_OWNER}</b>\n📝 ND CK: <code>{content}</code>\n━━━━━━━━━━━━━━━━━━\n👉 Quét mã QR để CK.\n⚠️ Chuyển xong bấm nút bên dưới.")
-   k = IKB(); k.button(text="✅ Tôi Đã Chuyển Khoản", callback_data=f"dep_cf_{dep_id}"); k.button(text="💬 Nhắn Admin", url=f"https://t.me/{ADMIN_U}"); k.button(text="🔙 Hủy", callback_data="back"); k.adjust(1)
+k = IKB(); k.button(text="✅ Tôi Đã Chuyển Khoản", callback_data=f"dep_cf_{dep_id}"); k.button(text="💬 Nhắn Admin", url=f"https://t.me/{ADMIN_U}"); k.button(text="🔙 Hủy", callback_data="back"); k.adjust(1)
     try: await m.answer_photo(qr, caption=cap, parse_mode="HTML", reply_markup=k.as_markup())
     except: await m.answer("❌ Lỗi tạo QR. LH Admin.")
 
