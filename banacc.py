@@ -178,26 +178,25 @@ async def cancel_chat(m: types.Message, state: FSMContext):
     if m.from_user.id in ADMIN_REPLY_TO: del ADMIN_REPLY_TO[m.from_user.id]
     await state.clear(); await m.answer("❌ Đã thoát chế độ chat.", reply_markup=M(adm(m.from_user.id)))
 
-@dp.message()
+@dp.message(F.text & ~F.text.startswith("/"))
+@dp.message(F.photo)
 async def relay_messages(msg: types.Message, state: FSMContext):
     if not msg.text and not msg.photo: return
     if adm(msg.from_user.id) and msg.from_user.id in ADMIN_REPLY_TO:
         target = ADMIN_REPLY_TO[msg.from_user.id]
         try:
-            await BOT.send_message(target, f"💬 **Admin trả lời:**\n{msg.text or '[Hình ảnh]'}", parse_mode="Markdown")
+            await BOT.send_message(target, f"💬 Admin trả lời:\n{msg.text or '[Hình ảnh]'}", parse_mode="Markdown")
             if msg.photo: await BOT.send_photo(target, msg.photo[-1].file_id)
-            await msg.answer(f"✅ Đã gửi tới khách `{target}`.")
+            await msg.answer(f"✅ Đã gửi tới khách {target}.")
         except: await msg.answer(f"❌ Lỗi: Khách đã chặn bot.")
         del ADMIN_REPLY_TO[msg.from_user.id]; return
     if msg.from_user.id in CHATTING_USERS:
-        if msg.text and msg.text.startswith("/"): return
         k = IKB(); k.button(text="↩️ Trả lời", callback_data=f"reply_{msg.from_user.id}"); k.adjust(1)
         for a in ADMINS:
             try:
-                await BOT.send_message(a, f"📩 **Tin nhắn từ khách:**\n👤 {msg.from_user.full_name} (`{msg.from_user.id}`)\n─────────────", parse_mode="Markdown", reply_markup=k.as_markup())
+                await BOT.send_message(a, f"📩 Tin nhắn từ khách:\n👤 {msg.from_user.full_name} ({msg.from_user.id})\n─────────────", parse_mode="Markdown", reply_markup=k.as_markup())
                 await BOT.copy_message(chat_id=a, from_chat_id=msg.chat.id, message_id=msg.message_id)
             except: pass
-
 @dp.callback_query(F.data == "shop")
 async def shop(cb):
     accs = await many("SELECT id, name, price FROM a WHERE sold=0 ORDER BY id")
