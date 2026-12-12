@@ -413,4 +413,4 @@ async def main():
     print("=== BOT ĐANG CHẠY ===") 
     await dp.start_polling(BOT)
 
-if _name_ == "_main_": asyncio.run(main())
+if __name__ == "__main__": asyncio.run(main())
