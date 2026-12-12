@@ -13,7 +13,7 @@ BOT = Bot(token=os.getenv("BOT_TOKEN"))
 ADMINS = [int(x.strip()) for x in os.getenv("ADMIN_IDS").split(",") if x.strip()]
 ADMIN_U = os.getenv("ADMIN_USERNAME")
 BANK_ID, BANK_ACC, BANK_OWNER = os.getenv("BANK_ID"), os.getenv("BANK_ACC"), os.getenv("BANK_OWNER")
-REF_BONUS = 10
+REF_BONUS = 2
 DB, dp = "data/shop.db", Dispatcher(storage=MemoryStorage())
 logging.basicConfig(level=logging.INFO)
 def adm(uid): return uid in ADMINS
@@ -118,8 +118,8 @@ async def dep_gen(m: types.Message, state: FSMContext):
     await q("INSERT INTO dep (uid, amt, content) VALUES (?,?,?)", (m.from_user.id, amt, content)); dep_id = (await one("SELECT last_insert_rowid()"))[0]
     cap = (f"🧾 <b>HÓA ĐƠN THANH TOÁN</b> 🧾\n━━━━━━━━━━━━━━━━━━\n👤 Khách: <b>{m.from_user.full_name}</b>\n💵 Số tiền: <b>{amt:,}đ</b>\n🏦 Bank: <b>{BANK_ID}</b>\n💳 STK: <code>{BANK_ACC}</code>\n👤 Chủ TK: <b>{BANK_OWNER}</b>\n📝 ND CK: <code>{content}</code>\n━━━━━━━━━━━━━━━━━━\n👉 Quét mã QR để CK.\n⚠️ Chuyển xong bấm nút bên dưới.")
 k = IKB(); k.button(text="✅ Tôi Đã Chuyển Khoản", callback_data=f"dep_cf_{dep_id}"); k.button(text="💬 Nhắn Admin", url=f"https://t.me/{ADMIN_U}"); k.button(text="🔙 Hủy", callback_data="back"); k.adjust(1)
-    try: await m.answer_photo(qr, caption=cap, parse_mode="HTML", reply_markup=k.as_markup())
-    except: await m.answer("❌ Lỗi tạo QR. LH Admin.")
+try: await m.answer_photo(qr, caption=cap, parse_mode="HTML", reply_markup=k.as_markup())
+except: await m.answer("❌ Lỗi tạo QR. LH Admin.")
 
 @dp.callback_query(F.data.startswith("dep_cf_"))
 async def dep_cf(cb: CallbackQuery):
