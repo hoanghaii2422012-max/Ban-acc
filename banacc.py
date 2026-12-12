@@ -111,35 +111,35 @@ async def dep_start(cb: CallbackQuery, state: FSMContext):
 
 @dp.message(S.dep_amt)
 async def dep_gen(m: types.Message, state: FSMContext):
-    if not m.text.isdigit() or int(m.text) < 1000: return await m.answer("❌ Vui lòng nhập số tiền hợp lệ (tối thiểu 1,000đ).")
+    if not m.text.isdigit() or int(m.text) < 1000: 
+        return await m.answer("❌ Vui lòng nhập số tiền hợp lệ (tối thiểu 1,000đ).")
     amt, _ = int(m.text), await state.clear()
-content = f"TRANO99 {m.from_user.id}"
-qr = f"https://qr.sepay.vn/img?acc={BANK_ACC}&bank={BANK_ID}&amount={amt}&des={urllib.parse.quote(content)}"
+    content = f"TRANO99 {m.from_user.id}"
+    qr = f"https://qr.sepay.vn/img?acc={BANK_ACC}&bank={BANK_ID}&amount={amt}&des={urllib.parse.quote(content)}"
     await q("INSERT INTO dep (uid, amt, content) VALUES (?,?,?)", (m.from_user.id, amt, content))
-dep_id = (await one("SELECT last_insert_rowid()"))[0]
-cap = (
-    f"🧾 <b>HÓA ĐƠN THANH TOÁN</b> 🧾\n"
-    f"━━━━━━━━━━━━━━━━━━\n"
-    f"👤 Khách: <b>{m.from_user.full_name}</b>\n"
-    f"💵 Số tiền: <b>{amt:,}đ</b>\n"
-    f"🏦 Bank: <b>{BANK_ID}</b>\n"
-    f"💳 STK: <code>{BANK_ACC}</code>\n"
-    f"👤 Chủ TK: <b>{BANK_OWNER}</b>\n"
-    f"📝 ND CK: <code>{content}</code>\n"
-    f"━━━━━━━━━━━━━━━━━━\n"
-    f"👉 Quét mã QR để CK.\n"
-    f"⚠️ Chuyển xong bấm nút bên dưới."
-)
-k = IKB()
-k.button(text="✅ Tôi Đã Chuyển Khoản", callback_data=f"dep_cf_{dep_id}")
-k.button(text="💬 Nhắn Admin", url=f"https://t.me/{ADMIN_U}")
-k.button(text="🔙 Hủy", callback_data="back")
-k.adjust(1)
-try: 
-    await m.answer_photo(qr, caption=cap, parse_mode="HTML", reply_markup=k.as_markup())
-except: 
-    await m.answer("❌ Lỗi tạo QR. LH Admin.")
-    await m.answer("❌ Lỗi tạo QR. LH Admin.")
+    dep_id = (await one("SELECT last_insert_rowid()"))[0]
+    cap = (
+        f"🧾 <b>HÓA ĐƠN THANH TOÁN</b> 🧾\n"
+        f"━━━━━━━━━━━━━━━━━━\n"
+        f"👤 Khách: <b>{m.from_user.full_name}</b>\n"
+        f"💵 Số tiền: <b>{amt:,}đ</b>\n"
+        f"🏦 Bank: <b>{BANK_ID}</b>\n"
+        f"💳 STK: <code>{BANK_ACC}</code>\n"
+        f"👤 Chủ TK: <b>{BANK_OWNER}</b>\n"
+        f"📝 ND CK: <code>{content}</code>\n"
+        f"━━━━━━━━━━━━━━━━━━\n"
+        f"👉 Quét mã QR để CK.\n"
+        f"⚠️ Chuyển xong bấm nút bên dưới."
+    )
+    k = IKB()
+    k.button(text="✅ Tôi Đã Chuyển Khoản", callback_data=f"dep_cf_{dep_id}")
+    k.button(text="💬 Nhắn Admin", url=f"https://t.me/{ADMIN_U}")
+    k.button(text="🔙 Hủy", callback_data="back")
+    k.adjust(1)
+    try: 
+        await m.answer_photo(qr, caption=cap, parse_mode="HTML", reply_markup=k.as_markup())
+    except: 
+        await m.answer("❌ Lỗi tạo QR. LH Admin.")
 @dp.callback_query(F.data.startswith("dep_cf_"))
 async def dep_cf(cb: CallbackQuery):
     dep_id = int(cb.data.split("_")[2]); r = await one("SELECT uid, amt, content FROM dep WHERE id=?", (dep_id,))
